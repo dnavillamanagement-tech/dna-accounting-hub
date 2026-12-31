@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<title>DNA Accounting Hub</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<meta name="referrer" content="no-referrer">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' data: https://fonts.gstatic.com; img-src 'self' data: blob:; connect-src 'self' data: https://script.google.com https://script.googleusercontent.com; base-uri 'none'; form-action 'none'">
+<link rel="icon" href="img/logo.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@75..112,400..750&display=swap">
+<link rel="stylesheet" href="css/app.css">
+<link rel="stylesheet" href="css/laporan.css">
+<script src="config.js" defer></script>
+<script src="js/html2canvas.min.js" defer></script>
+<script src="js/jspdf.umd.min.js" defer></script>
+<script src="js/hitung.js" defer></script>
+<script src="js/baca.js" defer></script>
+<script src="js/cocok.js" defer></script>
+<script src="js/laporan.js" defer></script>
+<script src="js/app.js" defer></script>
+</head>
+<body>
+<div id="pintu" hidden></div>
+<div id="app" hidden>
+<aside>
+<div class="brand">DNA Accounting Hub<select id="bulan" aria-label="Bulan FS"></select></div>
+<nav aria-label="Halaman"><a id="n-upload" href="#upload">Upload</a><a id="n-cek" href="#cek">Perlu dicek</a><a id="n-master" href="#master">Master data</a><a id="n-fs" href="#fs">FS owner</a></nav>
+<div class="note"><span id="siapa"></span> <button id="segarkan">Muat ulang</button><br><button id="keluar">Keluar</button></div>
+</aside>
+<main id="main"></main>
+</div>
+<div id="sibuk" class="sibuk" hidden></div>
+<div id="toast" role="status" popover="manual" hidden></div>
+<dialog id="wa" aria-label="Bagikan ke WhatsApp"></dialog>
+<dialog id="dlg" class="d"></dialog>
+</body>
+</html>
