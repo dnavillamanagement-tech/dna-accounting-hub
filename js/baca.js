@@ -40,18 +40,26 @@ globalThis.Baca = (() => {
     return wb.SheetNames.map(s => ({ nama: s, baris: XLSX.utils.sheet_to_json(wb.Sheets[s], { header: 1, raw: true, defval: null, blankrows: false }) })).filter(s => s.baris.length);
   }
   const PETA = {
-    tgl: /^(tgl|tanggal|date|trans.*date|posting date|value date|tanggal transaksi|transaction date|payout date|tanggal payout|tanggal pembayaran)/i,
+    tgl: /^(tgl|tanggal|date|trans.*date|posting date|value date|tanggal transaksi|transaction date|payout date|payment date|tanggal payout|tanggal pembayaran)/i,
     ket: /keterangan|deskripsi|description|uraian|remark|bank transaction|narrative|detail|rincian/i,
     debet: /^(debet|debit|mutasi debet|keluar|withdrawal|pengeluaran|db)\b/i, kredit: /^(kredit|credit|cedit|mutasi kredit|masuk|deposit|penerimaan|cr)\b/i,
     jumlah: /^(jumlah|amount|nominal|mutasi|paid out|payout amount|net|total)\b/i, saldo: /saldo|balance/i, tanda: /^(d\/c|db\/cr|dc|type|cr\/db|jenis)$/i,
     kode: /kode|reference|confirmation|booking (no|number|id)|reservation (no|number|id)|order id/i
   };
+  // Laporan payout punya beberapa kolom tanggal dan jumlah. Yang dipakai tanggal bayar dan jumlah bersih setelah komisi.
+  const TGL_BAYAR = /^(payout date|payment date|tanggal payout|tanggal pembayaran)$/i, BERSIH = [/^(payout amount|net payout|total payout|jumlah payout)\b/i, /^(net|net amount|jumlah bersih|nilai bersih)$/i];
+  function kolomPayout(judul, k) {
+    if (k.kode === undefined || k.saldo !== undefined) return k;
+    const t = judul.map(teks), cari = p => t.findIndex(x => p.test(x)), h = { ...k }, tg = cari(TGL_BAYAR), n = BERSIH.map(cari).find(i => i >= 0);
+    if (tg >= 0) h.tgl = tg; if (n !== undefined) h.jumlah = n; return h;
+  }
   function cariJudul(baris) {
     let baik = null;
     baris.slice(0, 40).forEach((r, i) => {
       const k = {}; r.forEach((c, j) => { const t = teks(c); if (!t || t.length > 40) return; for (const n in PETA) if (k[n] === undefined && PETA[n].test(t)) { k[n] = j; break; } });
       const skor = Object.keys(k).length + (k.tgl !== undefined ? 1 : 0); if (skor >= 3 && (!baik || skor > baik.skor)) baik = { i, k, skor };
     });
+    if (baik) baik.k = kolomPayout(baris[baik.i], baik.k);
     return baik;
   }
   // GuestPro "Reservation Report".
@@ -74,7 +82,10 @@ globalThis.Baca = (() => {
   function urutan(baris, kol, acuan) {
     let hb = 0, bh = 0; const a = [];
     baris.forEach(r => { const m = /^(\d{1,2})[-/.](\d{1,2})([-/.]|$)/.exec(teks(r[kol])); if (!m) return; if (+m[1] > 12) hb++; if (+m[2] > 12) bh++; a.push(teks(r[kol])); });
-    return bh && !hb ? 'bh' : 'hb';
+    if (bh && !hb) return 'bh'; if (hb || !acuan || !a.length) return 'hb';
+    // Semua angka 12 ke bawah: dipilih urutan yang tanggalnya paling banyak jatuh di sekitar bulan FS.
+    const A = Hitung.geser(Hitung.awal(acuan), -31), Z = Hitung.geser(Hitung.akhir(acuan), 31), dekat = u => a.filter(x => { const t = tanggal(x, u, acuan); return t && t >= A && t <= Z; }).length;
+    return dekat('bh') > dekat('hb') ? 'bh' : 'hb';
   }
   function mutasi(baris, j, k, acuan) {
     const data = baris.slice(j + 1), u = urutan(data, k.tgl, acuan), isi = [], buang = []; let akhirTgl = null;
